@@ -3,7 +3,6 @@ import {
   useBooleanEvent,
   useEvent,
   useIsMouseMoving,
-  useLiveRef,
   useMergeRefs,
   usePortalRef,
   useSafeLayoutEffect,
@@ -292,7 +291,6 @@ export const useHovercard = createHook<TagName, HovercardOptions>(
       disablePointerEventsOnApproach,
     );
 
-    const open = useStoreState(store, "open");
     const mounted = useStoreState(store, "mounted");
 
     const clearHideTimeout = useCallback(() => {
@@ -590,30 +588,6 @@ export const useHovercard = createHook<TagName, HovercardOptions>(
         addGlobalEventListener("mouseleave", disableEvent, true),
       );
     }, [domReady, mounted, mayDisablePointerEvents, disablePointerEventsProp]);
-
-    // The autoFocusOnShow state will be set to true when the hovercard
-    // disclosure element is clicked. We have to reset it to false when the
-    // hovercard element gets hidden.
-    useEffect(() => {
-      if (!domReady) return;
-      if (open) return;
-      store?.setAutoFocusOnShow(false);
-    }, [store, domReady, open]);
-
-    // On unmount as well.
-    const openRef = useLiveRef(open);
-    useEffect(() => {
-      if (!domReady) return;
-      return () => {
-        // oxlint-disable-next-line exhaustive-deps
-        if (!openRef.current) {
-          store?.setAutoFocusOnShow(false);
-        }
-      };
-      // This cleanup intentionally reads the live ref so it can observe the
-      // latest open state at unmount time.
-      // oxlint-disable-next-line exhaustive-deps
-    }, [store, domReady]);
 
     const registerOnParent = useContext(NestedHovercardContext);
 

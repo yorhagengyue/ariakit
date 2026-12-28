@@ -103,6 +103,18 @@ export function createMenuStore({
     hideTimeout: defaultValue(props.hideTimeout, syncState.hideTimeout, 0),
   });
 
+  // Opening a menu at creation has no MenuButton event to request focus. An
+  // open inherited from another store (e.g. a combobox) isn't such a request.
+  // When a React store is rebuilt it carries its previous state.
+  // https://github.com/ariakit/ariakit/issues/2946
+  if (hovercard.getState().open && syncState.autoFocusOnShow === undefined) {
+    const focus =
+      "autoFocusOnShow" in props
+        ? props.autoFocusOnShow
+        : (props.open ?? props.defaultOpen);
+    if (focus) hovercard.setAutoFocusOnShow(true);
+  }
+
   const initialState: MenuStoreState = {
     ...composite.getState(),
     ...hovercard.getState(),

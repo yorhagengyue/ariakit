@@ -115,6 +115,51 @@ test("keeps an explicit placement of a menu with a combobox", () => {
   stop();
 });
 
+// https://github.com/ariakit/ariakit/issues/2946
+test("closing before the menu mounts clears the initial focus request", async () => {
+  const menu = createMenuStore({ defaultOpen: true });
+  const stop = init(menu);
+  menu.hide();
+  await Promise.resolve();
+  menu.show();
+  expect(menu.getState().autoFocusOnShow).toBe(false);
+  stop();
+});
+
+test("a temporary close during an open keeps the focus request", async () => {
+  const menu = createMenuStore();
+  const stop = init(menu);
+  menu.setAutoFocusOnShow(true);
+  menu.show();
+  menu.hide();
+  menu.show();
+  await Promise.resolve();
+  expect(menu.getState().autoFocusOnShow).toBe(true);
+  stop();
+});
+
+test("an open combobox doesn't give its menu a focus request", () => {
+  const combobox = createComboboxStore({ defaultOpen: true });
+  const menu = createMenuStore({ combobox });
+  const stop = init(menu);
+  expect(menu.getState().open).toBe(true);
+  expect(menu.getState().autoFocusOnShow).toBe(false);
+  stop();
+});
+
+test("recreating an open menu preserves its focus choice", () => {
+  const menu = createMenuStore({ defaultOpen: true });
+  const stop = init(menu);
+  expect(menu.getState().autoFocusOnShow).toBe(true);
+  menu.setAutoFocusOnShow(false);
+  expect(menu.getState().autoFocusOnShow).toBe(false);
+  const next = createMenuStore({ ...menu.getState() });
+  const stopNext = init(next);
+  expect(next.getState().autoFocusOnShow).toBe(false);
+  stopNext();
+  stop();
+});
+
 // https://github.com/ariakit/ariakit/issues/7621
 test("a hide request on the combobox store runs the handler of the menu", () => {
   const combobox = createComboboxStore({ defaultOpen: true });

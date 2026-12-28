@@ -1,4 +1,4 @@
-import { createStore } from "@ariakit/store";
+import { batch, createStore, setup } from "@ariakit/store";
 import type { Store, StoreOptions, StoreProps } from "@ariakit/store";
 import { defaultValue } from "@ariakit/utils";
 import type { SetState } from "@ariakit/utils";
@@ -37,6 +37,16 @@ export function createHovercardStore(
   };
 
   const hovercard = createStore(initialState, popover, props.store);
+
+  // A focus request expires on close, even if the popup never mounted. Batch
+  // the updates because a controlled popup can briefly return to its previous
+  // closed state while opening.
+  setup(hovercard, () =>
+    batch(hovercard, ["open"], (state, prev) => {
+      if (!prev.open || state.open) return;
+      hovercard.setState("autoFocusOnShow", false);
+    }),
+  );
 
   return {
     ...popover,
